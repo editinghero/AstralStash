@@ -168,7 +168,7 @@ export const StashCard = ({ item, onDelete, onPin, onRestore, onPurge, onEdit, o
           )}
 
           <div className="mt-4 flex flex-wrap items-end justify-between gap-3">
-            <div className="flex flex-wrap gap-1.5 min-w-0">
+            <div className="flex flex-nowrap overflow-x-auto scrollbar-none gap-1.5 min-w-0 max-w-full py-0.5">
               {item.tags.map((t) => (
                 <button
                   key={t}
@@ -177,7 +177,7 @@ export const StashCard = ({ item, onDelete, onPin, onRestore, onPurge, onEdit, o
                     e.stopPropagation();
                     onTagClick?.(t);
                   }}
-                  className={`px-2.5 py-0.5 rounded-full text-[11px] font-medium backdrop-blur transition-all duration-200 hover:opacity-85 active:scale-95 ${hasCustomBg ? "bg-white/60" : "bg-accent text-accent-foreground"}`}
+                  className={`px-2.5 py-0.5 rounded-full text-[11px] font-medium backdrop-blur transition-all duration-200 hover:opacity-85 active:scale-95 shrink-0 ${hasCustomBg ? "bg-white/60" : "bg-accent text-accent-foreground"}`}
                   style={hasCustomBg ? { color: pastelInk } : undefined}
                 >
                   #{t}

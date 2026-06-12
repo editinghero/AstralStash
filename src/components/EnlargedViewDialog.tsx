@@ -191,7 +191,7 @@ export const EnlargedViewDialog = ({ item, open, onOpenChange, onEdit, onPin, on
           {/* Tags */}
           {item.tags.length > 0 && (
             <motion.div 
-              className="flex flex-wrap gap-2 mt-6 pt-6 border-t border-white/30"
+              className="flex flex-nowrap overflow-x-auto scrollbar-none gap-2 mt-6 pt-6 border-t border-white/30 max-w-full py-1"
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.4, duration: 0.3 }}
@@ -204,7 +204,7 @@ export const EnlargedViewDialog = ({ item, open, onOpenChange, onEdit, onPin, on
                     onTagClick?.(tag);
                     onOpenChange(false);
                   }}
-                  className="px-3 py-1 rounded-full text-sm font-medium bg-white/60 backdrop-blur transition-all duration-200 hover:opacity-85 active:scale-95"
+                  className="px-3 py-1 rounded-full text-sm font-medium bg-white/60 backdrop-blur transition-all duration-200 hover:opacity-85 active:scale-95 shrink-0"
                   style={{ color: pastelInk }}
                 >
                   #{tag}

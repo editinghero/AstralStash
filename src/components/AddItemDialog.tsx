@@ -124,7 +124,8 @@ const TagInput = ({ tags, setTags, allItems = [] }: { tags: string[]; setTags: (
             <button
               key={tag}
               type="button"
-              onClick={() => {
+              onMouseDown={(e) => {
+                e.preventDefault(); // Prevents input from blurring, avoiding race conditions
                 add(tag);
                 setInput("");
                 setShowSuggestions(false);
