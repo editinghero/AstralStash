@@ -338,4 +338,13 @@
   .animate-fade-in-scale {
     animation: fadeInScale 1s ease-out both;
   }
+
+  /* Hide scrollbars across browser engines */
+  .scrollbar-none::-webkit-scrollbar {
+    display: none;
+  }
+  .scrollbar-none {
+    -ms-overflow-style: none;  /* IE and Edge */
+    scrollbar-width: none;  /* Firefox */
+  }
 }

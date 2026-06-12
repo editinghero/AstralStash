@@ -823,7 +823,8 @@ const StashApp = () => {
                       <AnimatePresence>
                         {pinnedSection.map((item, i) => (
                           <StashCard key={item.id} item={item} index={i}
-                            onDelete={softDelete} onPin={togglePin} onEdit={openEdit} onEnlarge={openEnlarged} onChat={isConfigured ? openItemChat : undefined} />
+                            onDelete={softDelete} onPin={togglePin} onEdit={openEdit} onEnlarge={openEnlarged} onChat={isConfigured ? openItemChat : undefined}
+                            onTagClick={(tag) => { setActiveTag(tag); setFilter("all"); }} />
                         ))}
                       </AnimatePresence>
                     </div>
@@ -848,6 +849,7 @@ const StashApp = () => {
                             onRestore={restore}
                             onPurge={purge}
                             trash={filter === "trash"}
+                            onTagClick={(tag) => { setActiveTag(tag); setFilter("all"); }}
                           />
                         ))}
                       </AnimatePresence>
@@ -906,6 +908,7 @@ const StashApp = () => {
         onEdit={openEdit}
         onPin={togglePin}
         onDelete={softDelete}
+        onTagClick={(tag) => { setActiveTag(tag); setFilter("all"); }}
       />
 
       <Dialog open={shortcutsOpen} onOpenChange={setShortcutsOpen}>

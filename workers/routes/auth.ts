@@ -46,7 +46,7 @@ export async function handleRegister(request: Request, env: Env): Promise<Respon
     `).bind(userId, email.toLowerCase(), passwordHash, name, profileColor, now, now).run();
 
     // Generate JWT
-    const token = await generateJWT({ userId, email: email.toLowerCase() }, env.JWT_SECRET);
+    const token = await generateJWT({ userId, email: email.toLowerCase() }, env.JWT_SECRET || 'dev-fallback-secret-key-12345');
 
     const user: User = {
       id: userId,
@@ -114,7 +114,7 @@ export async function handleLogin(request: Request, env: Env): Promise<Response>
     await recordLoginAttempt(normalizedEmail, true, env);
 
     // Generate JWT
-    const token = await generateJWT({ userId: user.id, email: user.email }, env.JWT_SECRET);
+    const token = await generateJWT({ userId: user.id, email: user.email }, env.JWT_SECRET || 'dev-fallback-secret-key-12345');
 
     const userResponse: User = {
       id: user.id,

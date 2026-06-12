@@ -13,7 +13,14 @@ interface AuthContextType {
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [user, setUser] = useState<User | null>(null);
+  const [user, setUser] = useState<User | null>(() => {
+    try {
+      const savedUser = localStorage.getItem('auth_user');
+      return savedUser ? JSON.parse(savedUser) : null;
+    } catch {
+      return null;
+    }
+  });
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -22,13 +29,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (token) {
         try {
           const { user } = await api.getProfile();
+          localStorage.setItem('auth_user', JSON.stringify(user));
           setUser(user);
         } catch (error: any) {
           // Only clear token if it's explicitly an auth error, not a network error
           if (error?.status === 401 || error?.status === 403 || error?.error === 'Unauthorized' || error?.error === 'User not found') {
             api.clearToken();
+            localStorage.removeItem('auth_user');
+            setUser(null);
           }
         }
+      } else {
+        localStorage.removeItem('auth_user');
+        setUser(null);
       }
       setLoading(false);
     };
@@ -39,21 +52,25 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const login = async (email: string, password: string) => {
     const { token, user } = await api.login(email, password);
     api.setToken(token);
+    localStorage.setItem('auth_user', JSON.stringify(user));
     setUser(user);
   };
 
   const register = async (email: string, password: string, name: string) => {
     const { token, user } = await api.register(email, password, name);
     api.setToken(token);
+    localStorage.setItem('auth_user', JSON.stringify(user));
     setUser(user);
   };
 
   const logout = () => {
     api.clearToken();
+    localStorage.removeItem('auth_user');
     setUser(null);
   };
 
   const updateUser = (updatedUser: User) => {
+    localStorage.setItem('auth_user', JSON.stringify(updatedUser));
     setUser(updatedUser);
   };
 

@@ -15,9 +15,10 @@ type Props = {
   onEdit?: (item: StashItem) => void;
   onPin?: (id: string) => void;
   onDelete?: (id: string) => void;
+  onTagClick?: (tag: string) => void;
 };
 
-export const EnlargedViewDialog = ({ item, open, onOpenChange, onEdit, onPin, onDelete }: Props) => {
+export const EnlargedViewDialog = ({ item, open, onOpenChange, onEdit, onPin, onDelete, onTagClick }: Props) => {
   if (!item) return null;
 
   const isNote = item.type === "note";
@@ -196,13 +197,18 @@ export const EnlargedViewDialog = ({ item, open, onOpenChange, onEdit, onPin, on
               transition={{ delay: 0.4, duration: 0.3 }}
             >
               {item.tags.map((tag) => (
-                <span
+                <button
                   key={tag}
-                  className="px-3 py-1 rounded-full text-sm font-medium bg-white/60 backdrop-blur"
+                  type="button"
+                  onClick={() => {
+                    onTagClick?.(tag);
+                    onOpenChange(false);
+                  }}
+                  className="px-3 py-1 rounded-full text-sm font-medium bg-white/60 backdrop-blur transition-all duration-200 hover:opacity-85 active:scale-95"
                   style={{ color: pastelInk }}
                 >
                   #{tag}
-                </span>
+                </button>
               ))}
             </motion.div>
           )}

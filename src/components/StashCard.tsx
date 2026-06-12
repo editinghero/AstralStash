@@ -26,11 +26,12 @@ type Props = {
   onEdit?: (item: StashItem) => void;
   onEnlarge?: (item: StashItem) => void;
   onChat?: (item: StashItem) => void;
+  onTagClick?: (tag: string) => void;
   trash?: boolean;
   index?: number;
 };
 
-export const StashCard = ({ item, onDelete, onPin, onRestore, onPurge, onEdit, onEnlarge, onChat, trash, index = 0 }: Props) => {
+export const StashCard = ({ item, onDelete, onPin, onRestore, onPurge, onEdit, onEnlarge, onChat, onTagClick, trash, index = 0 }: Props) => {
   const isLink = item.type === "link";
   const isIdea = item.type === "idea";
   const isNote = item.type === "note";
@@ -169,13 +170,18 @@ export const StashCard = ({ item, onDelete, onPin, onRestore, onPurge, onEdit, o
           <div className="mt-4 flex flex-wrap items-end justify-between gap-3">
             <div className="flex flex-wrap gap-1.5 min-w-0">
               {item.tags.map((t) => (
-                <span
+                <button
                   key={t}
-                  className={`px-2.5 py-0.5 rounded-full text-[11px] font-medium backdrop-blur ${hasCustomBg ? "bg-white/60" : "bg-accent text-accent-foreground"}`}
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onTagClick?.(t);
+                  }}
+                  className={`px-2.5 py-0.5 rounded-full text-[11px] font-medium backdrop-blur transition-all duration-200 hover:opacity-85 active:scale-95 ${hasCustomBg ? "bg-white/60" : "bg-accent text-accent-foreground"}`}
                   style={hasCustomBg ? { color: pastelInk } : undefined}
                 >
                   #{t}
-                </span>
+                </button>
               ))}
             </div>
             <div className="flex flex-wrap justify-end items-center gap-0.5 ml-auto">

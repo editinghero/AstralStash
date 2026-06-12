@@ -101,5 +101,5 @@ export async function authenticateRequest(request: Request, env: Env): Promise<J
   if (!authHeader || !authHeader.startsWith('Bearer ')) return null;
 
   const token = authHeader.substring(7);
-  return await verifyJWT(token, env.JWT_SECRET);
+  return await verifyJWT(token, env.JWT_SECRET || 'dev-fallback-secret-key-12345');
 }

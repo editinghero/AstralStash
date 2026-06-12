@@ -193,7 +193,7 @@ const SheetContent: React.FC<SheetContentProps> = (props) => {
 // ==========================================
 // FEATURE 1: Collection Folder Page
 // ==========================================
-const CollectionFolder: React.FC<SheetContentProps> = ({ state, items, onAddToCollection, onItemDelete, onItemEdit, onItemEnlarge, onItemPin, onItemChat }) => {
+const CollectionFolder: React.FC<SheetContentProps> = ({ state, items, onAddToCollection, onItemDelete, onItemEdit, onItemEnlarge, onItemPin, onItemChat, pushState }) => {
   const isCol = state.type === 'collection';
   const stateId = state.type === 'collection' ? state.id : '';
   const colItems = useMemo(() => {
@@ -219,7 +219,7 @@ const CollectionFolder: React.FC<SheetContentProps> = ({ state, items, onAddToCo
       ) : (
         <div className="masonry pb-8">
           {colItems.map((item, i) => (
-            <StashCard key={item.id} item={item} index={i} onDelete={onItemDelete} onPin={onItemPin} onEdit={onItemEdit} onEnlarge={onItemEnlarge} onChat={onItemChat} />
+            <StashCard key={item.id} item={item} index={i} onDelete={onItemDelete} onPin={onItemPin} onEdit={onItemEdit} onEnlarge={onItemEnlarge} onChat={onItemChat} onTagClick={(tag) => pushState({ type: 'tag', name: tag })} />
           ))}
         </div>
       )}
@@ -230,7 +230,7 @@ const CollectionFolder: React.FC<SheetContentProps> = ({ state, items, onAddToCo
 // ==========================================
 // FEATURE 2: Tag Page
 // ==========================================
-const TagPage: React.FC<SheetContentProps> = ({ state, items, collections, onItemDelete, onItemEdit, onItemEnlarge, onItemPin, onItemChat }) => {
+const TagPage: React.FC<SheetContentProps> = ({ state, items, collections, onItemDelete, onItemEdit, onItemEnlarge, onItemPin, onItemChat, pushState }) => {
   const isTag = state.type === 'tag';
   const tagName = state.type === 'tag' ? state.name : '';
 
@@ -292,7 +292,7 @@ const TagPage: React.FC<SheetContentProps> = ({ state, items, collections, onIte
       ) : (
         <div className="masonry pb-8">
           {tagItems.map((item, i) => (
-            <StashCard key={item.id} item={item} index={i} onDelete={onItemDelete} onPin={onItemPin} onEdit={onItemEdit} onEnlarge={onItemEnlarge} onChat={onItemChat} />
+            <StashCard key={item.id} item={item} index={i} onDelete={onItemDelete} onPin={onItemPin} onEdit={onItemEdit} onEnlarge={onItemEnlarge} onChat={onItemChat} onTagClick={(tag) => pushState({ type: 'tag', name: tag })} />
           ))}
         </div>
       )}

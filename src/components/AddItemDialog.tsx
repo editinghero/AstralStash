@@ -53,14 +53,33 @@ const TagInput = ({ tags, setTags, allItems = [] }: { tags: string[]; setTags: (
   const handleInputChange = (value: string) => {
     setInput(value);
     const trimmed = value.replace(/^#/, "").trim().toLowerCase();
+    const availableTags = allTags.filter(t => !tags.includes(t));
+    
     if (trimmed) {
-      const filtered = allTags.filter(t => 
-        t.toLowerCase().includes(trimmed) && !tags.includes(t)
-      ).slice(0, 5);
+      const filtered = availableTags.filter(t => 
+        t.toLowerCase().includes(trimmed)
+      );
       setSuggestions(filtered);
       setShowSuggestions(filtered.length > 0);
     } else {
-      setShowSuggestions(false);
+      setSuggestions(availableTags);
+      setShowSuggestions(availableTags.length > 0);
+    }
+  };
+  
+  const handleFocus = () => {
+    const trimmed = input.replace(/^#/, "").trim().toLowerCase();
+    const availableTags = allTags.filter(t => !tags.includes(t));
+    
+    if (trimmed) {
+      const filtered = availableTags.filter(t => 
+        t.toLowerCase().includes(trimmed)
+      );
+      setSuggestions(filtered);
+      setShowSuggestions(filtered.length > 0);
+    } else {
+      setSuggestions(availableTags);
+      setShowSuggestions(availableTags.length > 0);
     }
   };
   
@@ -94,15 +113,13 @@ const TagInput = ({ tags, setTags, allItems = [] }: { tags: string[]; setTags: (
               setShowSuggestions(false);
             }, 200);
           }}
-          onFocus={() => {
-            if (input && suggestions.length > 0) setShowSuggestions(true);
-          }}
+          onFocus={handleFocus}
           placeholder={tags.length ? "" : "Add tags…"}
           className="flex-1 min-w-[120px] bg-transparent outline-none text-sm py-1"
         />
       </div>
       {showSuggestions && suggestions.length > 0 && (
-        <div className="absolute z-50 w-full mt-1 bg-popover border rounded-lg shadow-lg">
+        <div className="absolute z-50 w-full mt-1 bg-popover border rounded-lg shadow-lg max-h-48 overflow-y-auto scrollbar-none">
           {suggestions.map((tag) => (
             <button
               key={tag}
