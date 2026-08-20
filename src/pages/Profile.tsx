@@ -35,6 +35,12 @@ export default function Profile() {
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
+  const [hasEncryptedPassword, setHasEncryptedPassword] = useState(false);
+  const [encMainPassword, setEncMainPassword] = useState('');
+  const [encNewPassword, setEncNewPassword] = useState('');
+  const [encConfirmPassword, setEncConfirmPassword] = useState('');
+  const [encCurrentPassword, setEncCurrentPassword] = useState('');
+  const [loadingEncPassword, setLoadingEncPassword] = useState(false);
 
   const [loadingProfile, setLoadingProfile] = useState(false);
   const [loadingPassword, setLoadingPassword] = useState(false);
@@ -45,6 +51,13 @@ export default function Profile() {
   const [aiSettingsOpen, setAiSettingsOpen] = useState(false);
 
   useEffect(() => {
+    const checkEncrypted = async () => {
+      try {
+        const res = await api.checkEncryptedPasswordSetup();
+        setHasEncryptedPassword(res.hasEncryptedPassword);
+      } catch (e) { console.error(e); }
+    };
+    checkEncrypted();
     const fetchColors = async () => {
       try {
         const { colors } = await api.getProfileColors();
@@ -83,6 +96,35 @@ export default function Profile() {
     } finally {
       setLoadingProfile(false);
     }
+  };
+
+    const handleSetupEncryptedPassword = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (encNewPassword !== encConfirmPassword) { toast.error('Passwords do not match'); return; }
+    if (encNewPassword.length < 8) { toast.error('Password must be at least 8 characters'); return; }
+    setLoadingEncPassword(true);
+    try {
+      await api.setupEncryptedPassword({ mainPassword: encMainPassword, encryptedPassword: encNewPassword });
+      toast.success('Encrypted password setup successfully');
+      setHasEncryptedPassword(true);
+      setEncMainPassword(''); setEncNewPassword(''); setEncConfirmPassword('');
+    } catch (error: any) {
+      toast.error(error.error || 'Failed to setup encrypted password');
+    } finally { setLoadingEncPassword(false); }
+  };
+
+  const handleChangeEncryptedPassword = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (encNewPassword !== encConfirmPassword) { toast.error('Passwords do not match'); return; }
+    if (encNewPassword.length < 8) { toast.error('Password must be at least 8 characters'); return; }
+    setLoadingEncPassword(true);
+    try {
+      await api.changeEncryptedPassword({ currentPassword: encCurrentPassword, newPassword: encNewPassword });
+      toast.success('Encrypted password changed successfully');
+      setEncCurrentPassword(''); setEncNewPassword(''); setEncConfirmPassword('');
+    } catch (error: any) {
+      toast.error(error.error || 'Failed to change encrypted password');
+    } finally { setLoadingEncPassword(false); }
   };
 
   const handleChangePassword = async (e: React.FormEvent) => {

@@ -5,6 +5,7 @@ CREATE TABLE IF NOT EXISTS users (
   password_hash TEXT NOT NULL,
   name TEXT NOT NULL,
   profile_color TEXT DEFAULT '#FFF0F3',
+  encrypted_notes_password_hash TEXT,
   created_at INTEGER NOT NULL,
   updated_at INTEGER NOT NULL
 );
@@ -54,6 +55,7 @@ CREATE TABLE IF NOT EXISTS stash_items (
   tags TEXT, -- JSON array
   pinned INTEGER DEFAULT 0,
   collection_id TEXT,
+  is_encrypted INTEGER DEFAULT 0,
   deleted INTEGER DEFAULT 0,
   deleted_at INTEGER,
   created_at INTEGER NOT NULL,

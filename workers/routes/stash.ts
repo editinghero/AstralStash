@@ -40,14 +40,14 @@ export async function handleCreateItem(request: Request, env: Env): Promise<Resp
     await env.DB.prepare(`
       INSERT INTO stash_items (
         id, user_id, type, title, url, description, image, favicon,
-        content, color, format, tags, pinned, collection_id, deleted, deleted_at,
+        content, color, format, tags, pinned, collection_id, is_encrypted, deleted, deleted_at,
         created_at, updated_at
       ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     `).bind(
       id, auth.userId, item.type, item.title,
       item.url || null, item.description || null, item.image || null, item.favicon || null,
       item.content || null, item.color || null, item.format || null, JSON.stringify(item.tags || []),
-      item.pinned ? 1 : 0, item.collection_id || null, 0, null, now, now
+      item.pinned ? 1 : 0, item.collection_id || null, item.is_encrypted ? 1 : 0, 0, null, now, now
     ).run();
 
     const created = await env.DB.prepare('SELECT * FROM stash_items WHERE id = ?')
@@ -121,6 +121,10 @@ export async function handleUpdateItem(request: Request, env: Env, itemId: strin
     }
     if (updates.pinned !== undefined) {
       fields.push('pinned = ?');
+    }
+    if (updates.is_encrypted !== undefined) {
+      fields.push('is_encrypted = ?');
+      values.push(updates.is_encrypted ? 1 : 0);
       values.push(updates.pinned ? 1 : 0);
     }
     if (updates.collection_id !== undefined) {
@@ -331,6 +335,7 @@ function parseStashItem(row: any): StashItem {
     format: row.format,
     tags: row.tags ? JSON.parse(row.tags) : [],
     pinned: Boolean(row.pinned),
+    is_encrypted: Boolean(row.is_encrypted),
     collection_id: row.collection_id,
     deleted: Boolean(row.deleted),
     deleted_at: row.deleted_at,

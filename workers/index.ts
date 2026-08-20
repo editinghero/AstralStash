@@ -1,6 +1,6 @@
 import { Env } from './types';
 import { handleRegister, handleLogin, handleRequestPasswordReset, handleResetPassword } from './routes/auth';
-import { handleGetProfile, handleUpdateProfile, handleChangePassword, handleGetProfileColors, handleDeleteAccount } from './routes/profile';
+import { handleGetProfile, handleUpdateProfile, handleChangePassword, handleGetProfileColors, handleDeleteAccount, handleCheckEncryptedPassword, handleSetupEncryptedPassword, handleChangeEncryptedPassword, handleVerifyEncryptedPassword } from './routes/profile';
 import {
   handleGetItems, handleCreateItem, handleUpdateItem, handleDeleteItem,
   handleGetCollections, handleCreateCollection, handleUpdateCollection, handleDeleteCollection
@@ -63,6 +63,18 @@ export default {
       if (path === '/api/profile/password' && method === 'PUT') {
         return await handleChangePassword(request, env);
       }
+      if (path === '/api/profile/encrypted-password/check' && method === 'GET') {
+        return await handleCheckEncryptedPassword(request, env);
+      }
+      if (path === '/api/profile/encrypted-password/setup' && method === 'POST') {
+        return await handleSetupEncryptedPassword(request, env);
+      }
+      if (path === '/api/profile/encrypted-password/change' && method === 'PUT') {
+        return await handleChangeEncryptedPassword(request, env);
+      }
+      if (path === '/api/profile/encrypted-password/verify' && method === 'POST') {
+        return await handleVerifyEncryptedPassword(request, env);
+      }
       if (path === '/api/profile/colors' && method === 'GET') {
         return await handleGetProfileColors(request, env);
       }
@@ -107,7 +119,7 @@ export default {
         console.log('AI route matched:', path, method);
         try {
           // Call Hono with env context directly with the original request
-          const honoResponse = await ai.fetch(request, env, {});
+          const honoResponse = await ai.fetch(request, env, { waitUntil: () => {}, passThroughOnException: () => {} } as any);
           console.log('Hono response status:', honoResponse.status);
           return addCors(honoResponse);
         } catch (error: any) {

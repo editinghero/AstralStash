@@ -10,6 +10,7 @@ export interface User {
   email: string;
   name: string;
   profile_color: string;
+  encrypted_notes_password_hash?: string | null;
   created_at: number;
   updated_at: number;
 }
@@ -36,6 +37,7 @@ export interface StashItem {
   tags: string[];
   pinned: boolean;
   collection_id?: string | null;
+  is_encrypted: boolean;
   deleted: boolean;
   deleted_at: number | null;
   created_at: number;
@@ -53,25 +55,30 @@ export interface Collection {
 export interface AIConfig {
   id: string;
   user_id: string;
-  provider_type: 'gemini' | 'openai-compat';
+  provider_type: 'gemini' | 'openai-compat' | 'groq' | 'mistral' | 'claude' | 'openai' | 'brave-search';
   encrypted_api_key: string;
   model_id: string;
   base_url?: string;
+  enable_search?: boolean;
+  brave_search_api_key?: string;
   created_at: number;
   updated_at: number;
 }
 
 export interface AIConfigRequest {
-  provider_type: 'gemini' | 'openai-compat';
+  provider_type: 'gemini' | 'openai-compat' | 'groq' | 'mistral' | 'claude' | 'openai' | 'brave-search';
   api_key: string; // Plain text, will be encrypted server-side
   model_id: string;
   base_url?: string;
+  enable_search?: boolean;
+  brave_search_api_key?: string;
 }
 
 export interface AIConfigResponse {
-  provider_type: 'gemini' | 'openai-compat';
+  provider_type: 'gemini' | 'openai-compat' | 'groq' | 'mistral' | 'claude' | 'openai' | 'brave-search';
   model_id: string;
   base_url?: string;
+  enable_search?: boolean;
+  brave_search_api_key?: string;
   has_api_key: boolean; // Don't send the actual key back
 }
-

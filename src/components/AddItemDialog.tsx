@@ -4,7 +4,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
-import { Link2, FileText, Lightbulb, Loader2, Eye, Pencil, Pin, X, Bold, Italic, Heading, Heading2, Heading3, List, ListOrdered, Code, Link as LinkIcon, FolderOpen, Quote, HelpCircle, Sparkles, Strikethrough, Table, Image, CheckSquare, Minus } from "lucide-react";
+import { Lock, Link2, FileText, Lightbulb, Loader2, Eye, Pencil, Pin, X, Bold, Italic, Heading, Heading2, Heading3, List, ListOrdered, Code, Link as LinkIcon, FolderOpen, Quote, HelpCircle, Sparkles, Strikethrough, Table, Image, CheckSquare, Minus } from "lucide-react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import remarkBreaks from "remark-breaks";
@@ -17,7 +17,8 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
-import { StashItem, StashType, Collection, fetchLinkMeta, uid, domainOf, faviconFor, NOTE_COLORS, randomNoteColor } from "@/lib/stash";
+import { StashItem, StashType, Collection, fetchLinkMeta, uid, domainOf, faviconFor, NOTE_COLORS, randomNoteColor, encryptItemData } from "@/lib/stash";
+import { useEncryption } from "@/contexts/EncryptionContext";
 import { toast } from "sonner";
 import { useAI } from "@/contexts/AIContext";
 import { suggestTags, summarizeContent } from "@/lib/ai";
@@ -425,16 +426,28 @@ export const AddItemDialog = ({ open, onOpenChange, onAdd, onUpdate, initialUrl,
     updatedAt: Date.now(),
   });
 
+    const { isEncryptedUnlocked, encryptionKey } = useEncryption();
+
   const commit = (item: StashItem) => {
+    if (item.isEncrypted && isEncryptedUnlocked && encryptionKey) {
+      item = { ...item, ...encryptItemData(item, encryptionKey) } as StashItem;
+    }
     if (isEdit && onUpdate) { onUpdate(item); toast.success("Updated ✨"); }
     else { onAdd(item); toast.success("Saved ✨"); }
     onOpenChange(false);
   };
 
+    const [isEncrypted, setIsEncrypted] = useState(false);
+
+  useEffect(() => {
+    if (editing) setIsEncrypted(!!editing.isEncrypted);
+    else if (open) setIsEncrypted(false); // default
+  }, [editing, open]);
+
   const saveLink = () => {
     if (!url) return toast.error("Please enter a URL");
     commit({
-      ...baseItem(), type: "link",
+      ...baseItem(), type: "link", isEncrypted,
       title: linkTitle || domainOf(url),
       url, description: linkDesc || undefined,
       image: linkImage || undefined,
@@ -445,7 +458,7 @@ export const AddItemDialog = ({ open, onOpenChange, onAdd, onUpdate, initialUrl,
   const saveNote = () => {
     if (!noteTitle.trim() && !noteBody.trim()) return toast.error("Add a title or content");
     commit({
-      ...baseItem(), type: "note",
+      ...baseItem(), type: "note", isEncrypted,
       title: noteTitle.trim() || "Untitled note",
       content: noteBody, 
       color: noteColor,
@@ -456,7 +469,7 @@ export const AddItemDialog = ({ open, onOpenChange, onAdd, onUpdate, initialUrl,
     if (!ideaText.trim()) return toast.error("Write your idea first");
     const finalTitle = ideaTitle.trim() || "Quick idea";
     commit({
-      ...baseItem(), type: "idea",
+      ...baseItem(), type: "idea", isEncrypted,
       title: finalTitle,
       content: ideaText,
       color: ideaColor,

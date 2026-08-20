@@ -114,6 +114,22 @@ class ApiClient {
     });
   }
 
+    checkEncryptedPasswordSetup(): Promise<{ hasEncryptedPassword: boolean }> {
+    return this.request('/profile/encrypted-password/check');
+  }
+
+  setupEncryptedPassword(data: any): Promise<{ message: string }> {
+    return this.request('/profile/encrypted-password/setup', { method: 'POST', body: JSON.stringify(data) });
+  }
+
+  changeEncryptedPassword(data: any): Promise<{ message: string }> {
+    return this.request('/profile/encrypted-password/change', { method: 'PUT', body: JSON.stringify(data) });
+  }
+
+  verifyEncryptedPassword(data: any): Promise<{ message: string }> {
+    return this.request('/profile/encrypted-password/verify', { method: 'POST', body: JSON.stringify(data) });
+  }
+
   async deleteAccount(): Promise<{ message: string }> {
     return this.request('/profile', {
       method: 'DELETE',
@@ -132,6 +148,7 @@ class ApiClient {
       items: response.items.map(item => ({
         ...item,
         collectionId: item.collection_id,
+        isEncrypted: Boolean(item.is_encrypted),
         deletedAt: item.deleted_at,
         createdAt: item.created_at,
         updatedAt: item.updated_at,
@@ -144,6 +161,7 @@ class ApiClient {
     const payload = {
       ...item,
       collection_id: item.collectionId,
+      is_encrypted: item.isEncrypted,
       deleted_at: item.deletedAt,
       created_at: item.createdAt,
       updated_at: item.updatedAt,
@@ -157,6 +175,7 @@ class ApiClient {
       item: {
         ...response.item,
         collectionId: response.item.collection_id,
+        isEncrypted: Boolean(response.item.is_encrypted),
         deletedAt: response.item.deleted_at,
         createdAt: response.item.created_at,
         updatedAt: response.item.updated_at,
@@ -168,13 +187,14 @@ class ApiClient {
     // Transform camelCase to snake_case
     const payload: any = {};
     if (updates.collectionId !== undefined) payload.collection_id = updates.collectionId;
+    if (updates.isEncrypted !== undefined) payload.is_encrypted = updates.isEncrypted;
     if (updates.deletedAt !== undefined) payload.deleted_at = updates.deletedAt;
     if (updates.updatedAt !== undefined) payload.updated_at = updates.updatedAt;
     if (updates.createdAt !== undefined) payload.created_at = updates.createdAt;
     
     // Copy other fields as-is
     Object.keys(updates).forEach(key => {
-      if (!['collectionId', 'deletedAt', 'updatedAt', 'createdAt'].includes(key)) {
+      if (!['collectionId', 'isEncrypted', 'deletedAt', 'updatedAt', 'createdAt'].includes(key)) {
         payload[key] = updates[key];
       }
     });
@@ -188,6 +208,7 @@ class ApiClient {
       item: {
         ...response.item,
         collectionId: response.item.collection_id,
+        isEncrypted: Boolean(response.item.is_encrypted),
         deletedAt: response.item.deleted_at,
         createdAt: response.item.created_at,
         updatedAt: response.item.updated_at,

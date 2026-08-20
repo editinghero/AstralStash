@@ -168,3 +168,81 @@ function jsonResponse(data: any, status: number = 200): Response {
     },
   });
 }
+
+export async function handleCheckEncryptedPassword(request: Request, env: Env): Promise<Response> {
+  try {
+    const auth = await authenticateRequest(request, env);
+    if (!auth) return jsonResponse({ error: 'Unauthorized' }, 401);
+
+    const user = await env.DB.prepare('SELECT encrypted_notes_password_hash FROM users WHERE id = ?').bind(auth.userId).first<{ encrypted_notes_password_hash: string | null }>();
+    return jsonResponse({ hasEncryptedPassword: !!(user?.encrypted_notes_password_hash) });
+  } catch (error) {
+    return jsonResponse({ error: 'Failed to check' }, 500);
+  }
+}
+
+export async function handleSetupEncryptedPassword(request: Request, env: Env): Promise<Response> {
+  try {
+    const auth = await authenticateRequest(request, env);
+    if (!auth) return jsonResponse({ error: 'Unauthorized' }, 401);
+
+    const { mainPassword, encryptedPassword } = await request.json() as any;
+    if (!mainPassword || !encryptedPassword) return jsonResponse({ error: 'Both passwords required' }, 400);
+
+    const user = await env.DB.prepare('SELECT password_hash FROM users WHERE id = ?').bind(auth.userId).first<{ password_hash: string }>();
+    if (!user) return jsonResponse({ error: 'User not found' }, 404);
+
+    const valid = await verifyPassword(mainPassword, user.password_hash);
+    if (!valid) return jsonResponse({ error: 'Main password is incorrect' }, 401);
+
+    const hash = await hashPassword(encryptedPassword);
+    await env.DB.prepare('UPDATE users SET encrypted_notes_password_hash = ? WHERE id = ?').bind(hash, auth.userId).run();
+
+    return jsonResponse({ message: 'Setup successful' });
+  } catch (error) {
+    return jsonResponse({ error: 'Failed to setup password' }, 500);
+  }
+}
+
+export async function handleChangeEncryptedPassword(request: Request, env: Env): Promise<Response> {
+  try {
+    const auth = await authenticateRequest(request, env);
+    if (!auth) return jsonResponse({ error: 'Unauthorized' }, 401);
+
+    const { currentPassword, newPassword } = await request.json() as any;
+    if (!currentPassword || !newPassword) return jsonResponse({ error: 'Both passwords required' }, 400);
+
+    const user = await env.DB.prepare('SELECT encrypted_notes_password_hash FROM users WHERE id = ?').bind(auth.userId).first<{ encrypted_notes_password_hash: string }>();
+    if (!user || !user.encrypted_notes_password_hash) return jsonResponse({ error: 'Not setup' }, 400);
+
+    const valid = await verifyPassword(currentPassword, user.encrypted_notes_password_hash);
+    if (!valid) return jsonResponse({ error: 'Current password incorrect' }, 401);
+
+    const hash = await hashPassword(newPassword);
+    await env.DB.prepare('UPDATE users SET encrypted_notes_password_hash = ? WHERE id = ?').bind(hash, auth.userId).run();
+
+    return jsonResponse({ message: 'Changed successfully' });
+  } catch (error) {
+    return jsonResponse({ error: 'Failed to change password' }, 500);
+  }
+}
+
+export async function handleVerifyEncryptedPassword(request: Request, env: Env): Promise<Response> {
+  try {
+    const auth = await authenticateRequest(request, env);
+    if (!auth) return jsonResponse({ error: 'Unauthorized' }, 401);
+
+    const { password } = await request.json() as any;
+    if (!password) return jsonResponse({ error: 'Password required' }, 400);
+
+    const user = await env.DB.prepare('SELECT encrypted_notes_password_hash FROM users WHERE id = ?').bind(auth.userId).first<{ encrypted_notes_password_hash: string }>();
+    if (!user || !user.encrypted_notes_password_hash) return jsonResponse({ error: 'Not setup' }, 400);
+
+    const valid = await verifyPassword(password, user.encrypted_notes_password_hash);
+    if (!valid) return jsonResponse({ error: 'Incorrect password' }, 401);
+
+    return jsonResponse({ message: 'Valid password' });
+  } catch (error) {
+    return jsonResponse({ error: 'Failed to verify password' }, 500);
+  }
+}

@@ -4,6 +4,7 @@ import { Toaster as Sonner } from "@/components/ui/sonner";
 import { Toaster } from "@/components/ui/toaster";
 import { AuthProvider } from "./contexts/AuthContext";
 import { AIProvider } from "./contexts/AIContext";
+import { EncryptionProvider } from "./contexts/EncryptionContext";
 import { ProtectedRoute } from "./components/ProtectedRoute";
 import { OfflineIndicator } from "./components/OfflineIndicator";
 import Index from "./pages/Index.tsx";
@@ -18,7 +19,7 @@ const queryClient = new QueryClient();
 const App = () => (
   <QueryClientProvider client={queryClient}>
     <AuthProvider>
-      <AIProvider>
+      <EncryptionProvider><AIProvider>
         <Toaster />
         <Sonner />
         <OfflineIndicator />
@@ -33,7 +34,7 @@ const App = () => (
             <Route path="*" element={<NotFound />} />
           </Routes>
         </BrowserRouter>
-      </AIProvider>
+      </AIProvider></EncryptionProvider>
     </AuthProvider>
   </QueryClientProvider>
 );

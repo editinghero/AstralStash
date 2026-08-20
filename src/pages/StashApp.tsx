@@ -26,6 +26,8 @@ import { useAuth } from "@/contexts/AuthContext";
 import { api } from "@/lib/api";
 import { toast } from "sonner";
 import { useAI } from "@/contexts/AIContext";
+import { useEncryption } from "@/contexts/EncryptionContext";
+import { decryptItemData } from "@/lib/stash";
 import { smartSearch } from "@/lib/ai";
 import { AIChatDialog } from "@/components/AIChatDialog";
 import { AISettingsDialog } from "@/components/AISettingsDialog";
@@ -77,6 +79,10 @@ const StashApp = () => {
 
   // AI state
   const { config, isConfigured } = useAI();
+  const { isEncryptedUnlocked, encryptionKey, unlockEncrypted, lockEncrypted } = useEncryption();
+  const [encryptionInput, setEncryptionInput] = useState("");
+  const [encryptionError, setEncryptionError] = useState("");
+  const [isVerifyingEncryption, setIsVerifyingEncryption] = useState(false);
   const [smartSearchEnabled, setSmartSearchEnabled] = useState(false);
   const [smartSearchResults, setSmartSearchResults] = useState<string[] | null>(null);
   const [smartSearching, setSmartSearching] = useState(false);
@@ -210,6 +216,7 @@ const StashApp = () => {
     note: live.filter((i) => i.type === "note").length,
     idea: live.filter((i) => i.type === "idea").length,
     pinned: live.filter((i) => i.pinned).length,
+    encrypted: live.filter((i) => i.isEncrypted).length,
     trash: trashed.length,
   }), [live, trashed]);
 
@@ -228,6 +235,8 @@ const StashApp = () => {
         if (i.type !== filter) return false;
       }
       if (filter === "pinned" && !i.pinned) return false;
+      if (filter === "encrypted" && !i.isEncrypted) return false;
+      if (filter !== "encrypted" && filter !== "trash" && i.isEncrypted) return false;
       if (filter === "collection" && i.collectionId !== activeCollection) return false;
       if (activeTag && !i.tags.includes(activeTag)) return false;
       if (!q) return true;
@@ -256,6 +265,9 @@ const StashApp = () => {
       // Regular sorting
       list = [...list].sort((a, b) => {
         if (sort === "newest") return b.createdAt - a.createdAt;
+    if (filter === "encrypted" && isEncryptedUnlocked && encryptionKey) {
+      list = list.map(item => decryptItemData(item, encryptionKey));
+    }
         if (sort === "oldest") return a.createdAt - b.createdAt;
         if (sort === "type") return a.type.localeCompare(b.type);
         return a.title.localeCompare(b.title);
@@ -263,7 +275,7 @@ const StashApp = () => {
     }
 
     return list;
-  }, [live, trashed, query, filter, activeCollection, activeTag, sort, smartSearchEnabled, smartSearchResults]);
+  }, [live, trashed, query, filter, activeCollection, activeTag, sort, smartSearchEnabled, smartSearchResults, isEncryptedUnlocked, encryptionKey]);
 
   const showSections = filter === "all" && !activeTag && !query;
   const pinnedSection = useMemo(() => (showSections ? filtered.filter((i) => i.pinned) : []), [showSections, filtered]);
@@ -423,6 +435,9 @@ const StashApp = () => {
           <SideItem icon={Pin} label="Pinned" count={counts.pinned}
             active={filter === "pinned"}
             onClick={() => { setFilter("pinned"); setActiveTag(null); setActiveCollection(null); setSidebarOpen(false); }} />
+          <SideItem icon={Lock} label="Encrypted" count={counts.encrypted}
+            active={filter === "encrypted"}
+            onClick={() => { setFilter("encrypted"); setActiveTag(null); setActiveCollection(null); setSidebarOpen(false); }} />
           <SideItem icon={Trash2} label="Trash" count={counts.trash}
             active={filter === "trash"}
             onClick={() => { setFilter("trash"); setActiveTag(null); setActiveCollection(null); setSidebarOpen(false); }} />
@@ -783,7 +798,52 @@ const StashApp = () => {
             initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.25 }}
           >
-            <div className="mb-5 flex items-center gap-3 flex-wrap">
+                        {filter === "encrypted" && !isEncryptedUnlocked ? (
+              <div className="flex flex-col items-center justify-center py-20 text-center space-y-4 max-w-sm mx-auto">
+                <div className="w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center text-primary">
+                  <Lock className="w-8 h-8" />
+                </div>
+                <h2 className="font-display text-2xl">Encrypted Notes</h2>
+                <p className="text-muted-foreground mb-4">Enter your password to unlock the encrypted section.</p>
+                <form onSubmit={async (e) => {
+                  e.preventDefault();
+                  setIsVerifyingEncryption(true);
+                  setEncryptionError("");
+                  try {
+                    await api.verifyEncryptedPassword({ password: encryptionInput });
+                    unlockEncrypted(encryptionInput);
+                    setEncryptionInput("");
+                  } catch (err: any) {
+                    setEncryptionError(err.error || "Incorrect password");
+                  } finally {
+                    setIsVerifyingEncryption(false);
+                  }
+                }} className="w-full space-y-4">
+                  <Input
+                    type="password"
+                    placeholder="Password"
+                    value={encryptionInput}
+                    onChange={(e) => setEncryptionInput(e.target.value)}
+                    className="text-center"
+                    autoFocus
+                  />
+                  {encryptionError && <p className="text-destructive text-sm">{encryptionError}</p>}
+                  <Button type="submit" className="w-full" disabled={!encryptionInput || isVerifyingEncryption}>
+                    {isVerifyingEncryption ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Unlock className="w-4 h-4 mr-2" />} Unlock
+                  </Button>
+                </form>
+              </div>
+            ) : (
+              <>
+                <div className="mb-5 flex items-center gap-3 flex-wrap">
+                  {filter === "encrypted" && (
+                    <h2 className="font-display text-2xl text-secondary flex items-center gap-2 mr-auto">
+                      <Lock className="w-6 h-6" /> Encrypted Notes
+                      <Button variant="ghost" size="sm" onClick={lockEncrypted} className="ml-4 text-muted-foreground hover:text-foreground">
+                        <Lock className="w-4 h-4 mr-1" /> Lock
+                      </Button>
+                    </h2>
+                  )}
               {filter === "collection" && activeCol && (
                 <h2 className="font-display text-2xl text-secondary flex items-center gap-2">
                   <span>{activeCol.emoji || "📁"}</span> {activeCol.name}
@@ -857,6 +917,8 @@ const StashApp = () => {
                   </>
                 )}
               </>
+            )}
+                        </>
             )}
           </motion.div>
         </main>

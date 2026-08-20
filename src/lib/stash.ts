@@ -14,6 +14,7 @@ export type StashItem = {
   tags: string[];
   pinned: boolean;
   collectionId?: string | null;
+  isEncrypted?: boolean;
   deleted: boolean;
   deletedAt: number | null;
   createdAt: number;
@@ -224,4 +225,42 @@ export function mergeImport(
     collections: [...colMap.values()],
     result: { added, updated, collections: colAdded },
   };
+}
+
+import CryptoJS from 'crypto-js';
+
+export function encryptString(text: string, key: string): string {
+  if (!text) return text;
+  return CryptoJS.AES.encrypt(text, key).toString();
+}
+
+export function decryptString(encryptedText: string, key: string): string {
+  if (!encryptedText) return encryptedText;
+  try {
+    const bytes = CryptoJS.AES.decrypt(encryptedText, key);
+    const decrypted = bytes.toString(CryptoJS.enc.Utf8);
+    return decrypted || encryptedText;
+  } catch (e) {
+    console.error("Decryption failed", e);
+    return encryptedText;
+  }
+}
+
+export function encryptItemData(item: Partial<StashItem>, key: string): Partial<StashItem> {
+  const encrypted = { ...item };
+  if (encrypted.title) encrypted.title = encryptString(encrypted.title, key);
+  if (encrypted.description) encrypted.description = encryptString(encrypted.description, key);
+  if (encrypted.content) encrypted.content = encryptString(encrypted.content, key);
+  if (encrypted.url) encrypted.url = encryptString(encrypted.url, key);
+  return encrypted;
+}
+
+export function decryptItemData(item: StashItem, key: string): StashItem {
+  if (!item.isEncrypted) return item;
+  const decrypted = { ...item };
+  if (decrypted.title) decrypted.title = decryptString(decrypted.title, key);
+  if (decrypted.description) decrypted.description = decryptString(decrypted.description, key);
+  if (decrypted.content) decrypted.content = decryptString(decrypted.content, key);
+  if (decrypted.url) decrypted.url = decryptString(decrypted.url, key);
+  return decrypted;
 }
