@@ -5,8 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "dev:all": "concurrently \"npm run worker:dev\" \"npm run dev\"",
-    "dev:local": "concurrently \"npm run worker:dev:local\" \"npm run dev\"",
+    "dev:all": "concurrently \"pnpm run worker:dev\" \"pnpm run dev\"",
+    "dev:local": "concurrently \"pnpm run worker:dev:local\" \"pnpm run dev\"",
     "build": "vite build",
     "build:dev": "vite build --mode development",
     "lint": "eslint .",
@@ -16,8 +16,8 @@
     "worker:dev": "wrangler dev workers/index.ts --remote",
     "worker:dev:local": "wrangler dev workers/index.ts --port 8787 --host localhost",
     "worker:deploy": "wrangler deploy",
-    "pages:deploy": "npm run build && wrangler pages deploy dist --project-name=astralstash",
-    "deploy:all": "npm run build && wrangler pages deploy dist --project-name=astralstash && wrangler deploy",
+    "pages:deploy": "pnpm run build && wrangler pages deploy dist --project-name=astralstash",
+    "deploy:all": "pnpm run build && wrangler pages deploy dist --project-name=astralstash && wrangler deploy",
     "db:init": "wrangler d1 execute astralstash --remote --file=./workers/schema.sql",
     "db:init:local": "wrangler d1 execute astralstash --local --file=./workers/schema.sql",
     "db:backup": "wrangler d1 export astralstash --remote --output=./backup.sql"
@@ -106,5 +106,6 @@
     "vite": "^5.4.19",
     "vitest": "^3.2.4",
     "wrangler": "^3.100.0"
-  }
+  },
+  "packageManager": "pnpm@10.12.4"
 }
